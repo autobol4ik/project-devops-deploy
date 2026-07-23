@@ -1,27 +1,50 @@
+SHELL := /bin/bash
+
+GRADLE := ./gradlew --no-daemon
+IMAGE_NAME ?= autobol4ik/hexlet-3-bulletin-board
+IMAGE_TAG ?= dev
+CONTAINER_NAME ?= hexlet-3-app
+
+.PHONY: install test lint lint-fix frontend-check frontend-build check build \
+	run start docker-build docker-run
+
+install:
+	$(GRADLE) dependencies
+	npm ci --prefix frontend
+
 test:
-	./gradlew test
+	$(GRADLE) test
+
+lint:
+	$(GRADLE) spotlessCheck
+
+lint-fix:
+	$(GRADLE) spotlessApply
+
+frontend-check:
+	npm run lint --prefix frontend
+	npm run type-check --prefix frontend
+
+frontend-build:
+	npm run build --prefix frontend
+
+check: lint test frontend-check frontend-build
+
+build: check
+	$(GRADLE) bootJar
+
+run:
+	$(GRADLE) bootRun
 
 start: run
 
-run:
-	./gradlew bootRun
+docker-build:
+	docker build --tag $(IMAGE_NAME):$(IMAGE_TAG) .
 
-update-gradle:
-	./gradlew wrapper --gradle-version 9.2.1
-
-update-deps:
-	./gradlew refreshVersions
-
-install:
-	./gradlew dependencies
-
-build:
-	./gradlew build
-
-lint:
-	./gradlew spotlessCheck
-
-lint-fix:
-	./gradlew spotlessApply
-
-.PHONY: build
+docker-run:
+	docker run --rm --name $(CONTAINER_NAME) \
+		--publish 8080:8080 \
+		--publish 127.0.0.1:9090:9090 \
+		--env SPRING_PROFILES_ACTIVE=dev \
+		--volume hexlet-3-local-data:/tmp/bulletin-images \
+		$(IMAGE_NAME):$(IMAGE_TAG)
