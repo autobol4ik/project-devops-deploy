@@ -9,7 +9,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:25-jdk-alpine AS backend-build
+FROM eclipse-temurin:21-jdk-alpine AS backend-build
 WORKDIR /workspace
 
 COPY gradlew build.gradle.kts settings.gradle.kts versions.properties ./
@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/root/.gradle \
     ./gradlew spotlessCheck test bootJar --no-daemon && \
     cp build/libs/project-devops-deploy-*.jar /workspace/application.jar
 
-FROM eclipse-temurin:25-jre-alpine AS runtime
+FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN addgroup -S -g 10001 app && \
     adduser -S -D -H -u 10001 -G app app && \
     mkdir -p /tmp/bulletin-images && \
@@ -32,7 +32,7 @@ RUN addgroup -S -g 10001 app && \
 WORKDIR /app
 COPY --from=backend-build --chown=app:app /workspace/application.jar ./application.jar
 
-USER app
+USER 10001:10001
 EXPOSE 8080 9090
 
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0"

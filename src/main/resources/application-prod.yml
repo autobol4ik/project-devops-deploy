@@ -3,10 +3,12 @@ spring:
   config:
     activate:
       on-profile: prod
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bulletins}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -27,6 +29,9 @@ storage:
     access-key: ${STORAGE_S3_ACCESSKEY:}
     secret-key: ${STORAGE_S3_SECRETKEY:}
     cdn-url: ${STORAGE_S3_CDNURL:}
+
+server:
+  shutdown: graceful
 
 management:
   server:
