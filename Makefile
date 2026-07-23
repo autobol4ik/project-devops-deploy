@@ -1,9 +1,9 @@
 SHELL := /bin/bash
 
 GRADLE := ./gradlew --no-daemon
-IMAGE_NAME ?= autobol4ik/hexlet-3-bulletin-board
+IMAGE_NAME ?= autobol4ik/hexlet-4-bulletin-board
 IMAGE_TAG ?= dev
-CONTAINER_NAME ?= hexlet-3-app
+CONTAINER_NAME ?= hexlet-4-app
 
 .PHONY: install test lint lint-fix frontend-check frontend-build check build \
 	run start docker-build docker-run
@@ -46,5 +46,5 @@ docker-run:
 		--publish 8080:8080 \
 		--publish 127.0.0.1:9090:9090 \
 		--env SPRING_PROFILES_ACTIVE=dev \
-		--volume hexlet-3-local-data:/tmp/bulletin-images \
+		--volume hexlet-4-local-data:/tmp/bulletin-images \
 		$(IMAGE_NAME):$(IMAGE_TAG)
